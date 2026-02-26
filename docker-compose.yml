@@ -1,0 +1,43 @@
+# E-vote Secure - Run full stack with Docker
+# Usage: docker compose up --build
+# Then open: http://localhost
+
+services:
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: evote-backend
+    env_file:
+      - ./Backend/.env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      # For production (AWS): set ALLOWED_HOSTS and CORS in Backend/.env (e.g. your EC2 IP)
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost,http://127.0.0.1}
+      - DB_NAME=data/db.sqlite3
+    volumes:
+      - backend_data:/app/data
+    depends_on:
+      - redis
+    ports:
+      - "8000:8000"
+
+  redis:
+    image: redis:7-alpine
+    container_name: evote-redis
+    # No port expose needed unless you want to use redis-cli from host
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: evote-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:

@@ -1,0 +1,3 @@
+# Environment (do not commit secrets or server-specific .env)
+.env
+.env.local
